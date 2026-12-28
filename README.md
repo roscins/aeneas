@@ -12,7 +12,7 @@ A habit and workout tracker for iPhone that is free, works offline and keeps you
 &nbsp;&nbsp;
 <img src="screenshots/strength.png" width="260" alt="Habit strength and the last 90 days">
 &nbsp;&nbsp;
-<img src="screenshots/workout.png" width="260" alt="Workout tracker with down mode">
+<img src="screenshots/workout.png" width="260" alt="Exercise tracker with down mode">
 </p>
 
 ## Why you might like it
@@ -25,7 +25,8 @@ A habit and workout tracker for iPhone that is free, works offline and keeps you
 - 🟩 **90 days at a glance.** Squares fill with your colour, brighter the closer you get to your goal.
 - 🎯 **Your kind of habit.** Yes/no, amounts (20 pages, 8 glasses) or a few times a week.
 - ☕ **Cues that help it stick.** Tie a habit to something you already do, like your morning coffee.
-- 🏋️ **Workout tracker.** Add exercises with sets and reps, count your sets, and keep free-form notes underneath.
+- 🏋️ **Exercise tracker.** Add exercises with sets and reps and count your sets. Finished? Tap **↻** to go again.
+- 📝 **Notes tab.** Write it, save it, done.
 - 🔒 **Private by design.** No account, no ads, no tracking. Your data stays on your phone.
 
 ## Install in under a minute
@@ -38,7 +39,7 @@ A habit and workout tracker for iPhone that is free, works offline and keeps you
 
 - **Back up now and then** (⚙️ → Save backup to Files). Deleting the app can delete your data.
 - There are **no reminders**. Your cue is the reminder.
-- Your silent switch may mute the sounds.
+- Silent mode mutes the sounds. Turn it off and the volume up to hear them.
 - The haptic tap on High is one short tick under your finger, not a long buzz. It relies on an iOS quirk that an update could remove.
 - Already installed? Open Aeneas while online, close it fully and open it again to get the newest version.
 

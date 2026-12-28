@@ -39,7 +39,7 @@ label{display:block;margin:14px 0 6px;color:var(--dim);font-size:14px}
 .check.part{background:color-mix(in srgb,var(--c) 40%,transparent)}
 @keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--nav);border-top:1px solid var(--line);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);z-index:2}
-nav button{flex:1;background:none;color:var(--dim)}nav button.on{color:var(--gold);font-weight:600}
+nav button{flex:1;background:none;color:var(--dim);white-space:nowrap;padding:11px 2px;font-size:15px}nav button.on{color:var(--gold);font-weight:600}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .grid{display:flex;flex-wrap:wrap;gap:8px}
 .pick{width:44px;height:44px;padding:0;border-radius:12px;font-size:22px;border:2px solid transparent}
@@ -62,7 +62,7 @@ input[type=color]{width:44px;height:44px;padding:2px}
 </head>
 <body>
 <main id="app"></main>
-<nav><button data-tab="habits">✅ Habits</button><button data-tab="workout">🏋️ Workout</button></nav>
+<nav><button data-tab="habits">✅ Habits</button><button data-tab="exercises">🏋️ Exercises</button><button data-tab="notes">📝 Notes</button></nav>
 <canvas id="fx"></canvas><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -80,7 +80,9 @@ function clean(d){
     exercises:(Array.isArray(d.exercises)?d.exercises:[]).map(x=>{
       const log={};
       for(const [k,v] of Object.entries(x.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number(v)>0)log[k]=Math.round(v);
-      return {id:String(x.id),name:String(x.name),mode:x.mode==='down'?'down':'sets',sets:int(x.sets,1,99,3),reps:int(x.reps,1,999,10),log};
+      const rounds={};
+      for(const [k,v] of Object.entries(x.rounds||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number(v)>0)rounds[k]=Math.round(v);
+      return {rounds,id:String(x.id),name:String(x.name),mode:x.mode==='down'?'down':'sets',sets:int(x.sets,1,99,3),reps:int(x.reps,1,999,10),log};
     }), draft:String(d.draft||''), lastBackup:String(d.lastBackup||''),
     habits:d.habits.map(h=>{
       const log={};
@@ -144,7 +146,20 @@ function note(f,at,len,vol,type){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.05);
 }
-function audio(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}
+// iOS only lets sound start from inside a tap, and can leave the context dead after the app was in the background.
+function audio(){
+  if(!ac||ac.state==='closed'){
+    if(navigator.audioSession)navigator.audioSession.type='ambient'; // the silent switch still mutes, music keeps playing
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+  }
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+function unlock(){ // wake the audio on every touch, so it is ready even after a pop-up question
+  if(!S.sound)return;
+  try{audio();const src=ac.createBufferSource();src.buffer=ac.createBuffer(1,1,22050);src.connect(ac.destination);src.start(0)}catch(e){}
+}
+for(const ev of ['touchend','pointerup','click'])document.addEventListener(ev,unlock,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac){ac.close().catch(()=>{});ac=null}});
 function chime(level,big){
   if(!S.sound)return;
   try{
@@ -259,12 +274,14 @@ const screens={
     <button class="primary wide">Save habit</button></form>
     ${h?'<button class="danger wide" data-act="del">Delete habit</button>':''}`;
   },
-  workout(){
+  exercises(){
+    return `<header><h1>Exercises</h1><div class="acts"><button class="primary" data-act="newEx">＋ Exercise</button><button class="cog" data-act="settings" aria-label="Settings">⚙️</button></div></header>
+    ${S.exercises.length?S.exercises.map(exCard).join(''):'<div class="card dim">Press ＋ Exercise to add your first one.</div>'}`;
+  },
+  notes(){
     const ed=S.notes.find(n=>n.id===view.id);
-    return `<header><h1>Workout</h1><div class="acts"><button class="primary" data-act="newEx">＋ Exercise</button><button class="cog" data-act="settings" aria-label="Settings">⚙️</button></div></header>
-    ${S.exercises.length?S.exercises.map(exCard).join(''):'<div class="card dim">Press ＋ Exercise to add your first one.</div>'}
-    <label for="note">Notes</label>
-    <textarea id="note" style="min-height:120px" placeholder="Squats 3×5 at 60 kg…" aria-label="Workout text">${esc(ed?(view.text??ed.text):S.draft)}</textarea>
+    return `<header><h1>Notes</h1><button class="cog" data-act="settings" aria-label="Settings">⚙️</button></header>
+    <textarea id="note" placeholder="Squats 3×5 at 60 kg…" aria-label="Note text">${esc(ed?(view.text??ed.text):S.draft)}</textarea>
     <button class="primary wide" data-act="saveNote">${ed?'Save changes':'Save'}</button>
     ${ed?'<button class="wide" data-act="stopEdit">Cancel editing</button>':''}
     <div style="margin-top:18px">${S.notes.map(n=>`<div class="card"><div class="dim">${nice(n.date)}</div><div class="note">${esc(n.text)}</div><div class="row"><button data-act="editNote" data-id="${esc(n.id)}">Edit</button><button class="danger" data-act="delNote" data-id="${esc(n.id)}">Delete</button></div></div>`).join('')}</div>`;
@@ -282,7 +299,7 @@ const screens={
     const opt=(act,v,cur,text)=>`<button class="${v===cur?'primary':''}" data-act="${act}" data-v="${v}" aria-pressed="${v===cur}">${text}</button>`;
     const snd=S.sound?S.level:'off';
     return `<header><button data-act="closeSettings">‹ Back</button><h2>Settings</h2></header>
-    <div class="card"><b>Sounds</b><p class="dim">Tap one to hear it. High also vibrates.</p><div class="row" style="margin-top:10px">${opt('level','low',snd,'Low')}${opt('level','medium',snd,'Medium')}${opt('level','high',snd,'High')}${opt('level','off',snd,'Off')}</div></div>
+    <div class="card"><b>Sounds</b><p class="dim">Tap one to hear it. High also vibrates. Hear nothing? Turn silent mode off and the volume up.</p><div class="row" style="margin-top:10px">${opt('level','low',snd,'Low')}${opt('level','medium',snd,'Medium')}${opt('level','high',snd,'High')}${opt('level','off',snd,'Off')}</div></div>
     <div class="card"><b>Theme</b><div class="row" style="margin-top:10px">${opt('theme','dark',S.theme,'Dark')}${opt('theme','light',S.theme,'Light')}${opt('theme','gold',S.theme,'Gold')}</div></div>
     <div class="card"><b>Backup</b><p class="dim">Everything stays on this phone. Save a copy to Files now and then: deleting the app can erase it.</p><p class="dim" style="margin-top:8px">Last backup: ${S.lastBackup?nice(S.lastBackup):'never'}</p><button class="primary wide" data-act="export">Save backup to Files</button><button class="wide" data-act="import">Restore from a backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
   }
@@ -290,14 +307,15 @@ const screens={
 
 // ---------- exercises ----------
 // log[day] = sets done (sets mode) or reps counted (down mode)
+const exDone=x=>{const n=x.log[today()]||0;return x.mode==='down'?n>0&&n%x.reps===0:n>=x.sets};
 function exCard(x){
-  const n=x.log[today()]||0,down=x.mode==='down';
-  const left=n&&n%x.reps===0?0:x.reps-n%x.reps, sets=down?Math.floor(n/x.reps):n;
-  const info=down?`Down from ${x.reps} · ${sets} down set${sets===1?'':'s'} today`:`${x.sets} × ${x.reps} reps · ${n}/${x.sets} sets today`;
-  const done=down?n>0&&left===0:n>=x.sets;
+  const n=x.log[today()]||0,r=x.rounds[today()]||0,down=x.mode==='down',done=exDone(x);
+  const left=done&&down?0:x.reps-n%x.reps, sets=r+Math.floor(n/x.reps);
+  const info=down?`Down from ${x.reps} · ${sets} down set${sets===1?'':'s'} today`:`${x.sets} × ${x.reps} reps · ${n}/${x.sets} sets today${r?` · renewed ${r}×`:''}`;
   return `<div class="card habit" style="--c:var(--gold)"><div class="mid" data-act="editEx" data-id="${esc(x.id)}"><b>${esc(x.name)}</b><div class="dim">${info}</div><div class="bar"><i style="width:${down?(x.reps-left)/x.reps*100:Math.min(1,n/x.sets)*100}%"></i></div></div>
   ${down?`<div class="count">${left}</div>`:''}<button data-act="undoEx" data-id="${esc(x.id)}" aria-label="Undo" ${n?'':'disabled style="opacity:.35"'}>−</button>
-  ${hap(`<button class="check ${done?'done':''}" data-act="plusEx" data-id="${esc(x.id)}" aria-label="Count ${esc(x.name)}">+</button>`)}</div>`;
+  ${done?`<button class="check done" data-act="renewEx" data-id="${esc(x.id)}" aria-label="Start ${esc(x.name)} again">↻</button>`
+    :hap(`<button class="check" data-act="plusEx" data-id="${esc(x.id)}" aria-label="Count ${esc(x.name)}">+</button>`)}</div>`;
 }
 function plusEx(x,px,py){
   const k=today(),n=(x.log[k]||0)+1,goal=x.mode==='down'?x.reps:x.sets;
@@ -330,16 +348,17 @@ async function exportData(){
   }catch(e){return} // share sheet closed
   S.lastBackup=today();save();render();
 }
-function openEx(x){go({tab:'workout',screen:'exform',id:x&&x.id,draft:x?{...x}:{name:'',mode:'sets',sets:3,reps:10}})}
+function openEx(x){go({tab:'exercises',screen:'exform',id:x&&x.id,draft:x?{...x}:{name:'',mode:'sets',sets:3,reps:10}})}
 const exOf=el=>S.exercises.find(x=>x.id===el.dataset.id);
 const acts={
   settings:()=>go({tab:view.tab,screen:'settings'}),
   closeSettings:()=>go({tab:view.tab}),
   newEx:()=>openEx(),
   editEx:el=>openEx(exOf(el)),
-  closeEx:()=>go({tab:'workout'}),
-  delEx:()=>{if(confirm('Delete this exercise?')){S.exercises=S.exercises.filter(x=>x.id!==view.id);save();go({tab:'workout'})}},
+  closeEx:()=>go({tab:'exercises'}),
+  delEx:()=>{if(confirm('Delete this exercise?')){S.exercises=S.exercises.filter(x=>x.id!==view.id);save();go({tab:'exercises'})}},
   plusEx:el=>{const r=el.getBoundingClientRect();plusEx(exOf(el),r.x+r.width/2,r.y+r.height/2)},
+  renewEx:el=>{const x=exOf(el),k=today();x.rounds[k]=(x.rounds[k]||0)+(x.mode==='down'?Math.floor(x.log[k]/x.reps):1);delete x.log[k];save();render()},
   undoEx:el=>{const x=exOf(el),k=today();if(x.log[k]>1)x.log[k]--;else delete x.log[k];save();render()},
   level:el=>{S.sound=el.dataset.v!=='off';if(S.sound)S.level=el.dataset.v;save();render();chime(50)},
   theme:el=>{S.theme=el.dataset.v;save();render()},
@@ -360,10 +379,10 @@ const acts={
     const text=$('#note').value.trim();if(!text)return toast('Write something first.');
     const ed=S.notes.find(n=>n.id===view.id);
     if(ed)ed.text=text;else{S.notes.unshift({id:uid(),date:today(),text});S.draft=''}
-    if(save()){go({tab:'workout'});toast('Saved ✓')}
+    if(save()){go({tab:'notes'});toast('Saved ✓')}
   },
-  editNote:el=>go({tab:'workout',id:el.dataset.id}),
-  stopEdit:()=>go({tab:'workout'}),
+  editNote:el=>go({tab:'notes',id:el.dataset.id}),
+  stopEdit:()=>go({tab:'notes'}),
   delNote:el=>{if(confirm('Delete this note?')){S.notes=S.notes.filter(n=>n.id!==el.dataset.id);save();render()}},
   export:exportData,
   import:()=>$('#file').click()
@@ -377,9 +396,9 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='xf'){
     const name=$('#xname').value.trim();if(!name)return toast('Give the exercise a name.');
     const old=S.exercises.find(x=>x.id===view.id);
-    const x=clean({habits:[],notes:[],exercises:[{id:old?old.id:uid(),name,mode:$('#xmode').value,sets:Number($('#xsets').value),reps:Number($('#xreps').value),log:old?old.log:{}}]}).exercises[0];
+    const x=clean({habits:[],notes:[],exercises:[{id:old?old.id:uid(),name,mode:$('#xmode').value,sets:Number($('#xsets').value),reps:Number($('#xreps').value),log:old?old.log:{},rounds:old?old.rounds:{}}]}).exercises[0];
     if(old)S.exercises[S.exercises.indexOf(old)]=x;else S.exercises.push(x);
-    save();return go({tab:'workout'});
+    save();return go({tab:'exercises'});
   }
   readForm();
   const d=view.draft;d.name=d.name.trim();
