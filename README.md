@@ -25,7 +25,7 @@ A habit and workout tracker for iPhone that is free, works offline and keeps you
 - 🟩 **90 days at a glance.** Squares fill with your colour, brighter the closer you get to your goal.
 - 🎯 **Your kind of habit.** Yes/no, amounts (20 pages, 8 glasses) or a few times a week.
 - ☕ **Cues that help it stick.** Tie a habit to something you already do, like your morning coffee.
-- 🏋️ **Exercise tracker.** Add exercises with sets and reps and count your sets. Finished? Tap **↻** to go again.
+- 🏋️ **Exercise tracker.** Add exercises with sets and reps, see the total while you set them up, and watch your reps climb towards it (20/40). Finished? Tap **↻** to go again.
 - 📝 **Notes tab.** Write it, save it, done.
 - 🔒 **Private by design.** No account, no ads, no tracking. Your data stays on your phone.
 

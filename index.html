@@ -292,6 +292,7 @@ const screens={
     <form id="xf"><label for="xname">Exercise name</label><input id="xname" maxlength="60" value="${esc(d.name)}" placeholder="Push-ups">
     <label for="xmode">Mode</label><select id="xmode"><option value="sets">Sets and reps</option><option value="down" ${d.mode==='down'?'selected':''}>Down mode (count down to 0)</option></select>
     <div class="row"><div id="setsBox" ${d.mode==='down'?'hidden':''}><label for="xsets">Sets</label><input id="xsets" inputmode="numeric" value="${esc(d.sets)}"></div><div><label for="xreps">Reps</label><input id="xreps" inputmode="numeric" value="${esc(d.reps)}"></div></div>
+    <p class="dim" id="xtotal" style="margin-top:8px">${totalText(d.mode,d.sets,d.reps)}</p>
     <button class="primary wide">Save exercise</button></form>
     ${x?'<button class="danger wide" data-act="delEx">Delete exercise</button>':''}`;
   },
@@ -307,11 +308,12 @@ const screens={
 
 // ---------- exercises ----------
 // log[day] = sets done (sets mode) or reps counted (down mode)
+const totalText=(mode,sets,reps)=>{const t=Math.round(Number(reps))*(mode==='down'?1:Math.round(Number(sets)));return t>0?`Total ${t} reps`:''};
 const exDone=x=>{const n=x.log[today()]||0;return x.mode==='down'?n>0&&n%x.reps===0:n>=x.sets};
 function exCard(x){
   const n=x.log[today()]||0,r=x.rounds[today()]||0,down=x.mode==='down',done=exDone(x);
   const left=done&&down?0:x.reps-n%x.reps, sets=r+Math.floor(n/x.reps);
-  const info=down?`Down from ${x.reps} · ${sets} down set${sets===1?'':'s'} today`:`${x.sets} × ${x.reps} reps · ${n}/${x.sets} sets today${r?` · renewed ${r}×`:''}`;
+  const info=down?`${x.reps-left}/${x.reps} reps · ${sets} down set${sets===1?'':'s'} today`:`${n*x.reps}/${x.sets*x.reps} reps · ${n}/${x.sets} sets of ${x.reps}${r?` · renewed ${r}×`:''}`;
   return `<div class="card habit" style="--c:var(--gold)"><div class="mid" data-act="editEx" data-id="${esc(x.id)}"><b>${esc(x.name)}</b><div class="dim">${info}</div><div class="bar"><i style="width:${down?(x.reps-left)/x.reps*100:Math.min(1,n/x.sets)*100}%"></i></div></div>
   ${down?`<div class="count">${left}</div>`:''}<button data-act="undoEx" data-id="${esc(x.id)}" aria-label="Undo" ${n?'':'disabled style="opacity:.35"'}>−</button>
   ${done?`<button class="check done" data-act="renewEx" data-id="${esc(x.id)}" aria-label="Start ${esc(x.name)} again">↻</button>`
@@ -410,6 +412,7 @@ document.addEventListener('submit',e=>{
   save();go({tab:'habits'});
 });
 document.addEventListener('input',e=>{
+  if(e.target.closest('#xf'))$('#xtotal').textContent=totalText($('#xmode').value,$('#xsets').value,$('#xreps').value);
   if(e.target.id==='note'){if(view.id)view.text=e.target.value;else{S.draft=e.target.value;save()}}
   if(e.target.id==='xmode')$('#setsBox').hidden=e.target.value==='down';
   if(e.target.id==='type')$('#amt').hidden=e.target.value!=='amount';
