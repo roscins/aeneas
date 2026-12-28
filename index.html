@@ -291,7 +291,7 @@ const screens={
     return `<header><button data-act="closeEx">Cancel</button><h2>${x?'Edit exercise':'New exercise'}</h2></header>
     <form id="xf"><label for="xname">Exercise name</label><input id="xname" maxlength="60" value="${esc(d.name)}" placeholder="Push-ups">
     <label for="xmode">Mode</label><select id="xmode"><option value="sets">Sets and reps</option><option value="down" ${d.mode==='down'?'selected':''}>Down mode (count down to 0)</option></select>
-    <div class="row"><div id="setsBox" ${d.mode==='down'?'hidden':''}><label for="xsets">Sets</label><input id="xsets" inputmode="numeric" value="${esc(d.sets)}"></div><div><label for="xreps">Reps</label><input id="xreps" inputmode="numeric" value="${esc(d.reps)}"></div></div>
+    <div class="row"><div id="setsBox" ${d.mode==='down'?'hidden':''}><label for="xsets">Sets</label><input id="xsets" inputmode="numeric" value="${esc(d.sets)}"></div><div><label for="xreps" id="repsLabel">${d.mode==='down'?'Start from (reps)':'Reps'}</label><input id="xreps" inputmode="numeric" value="${esc(d.reps)}"></div></div>
     <p class="dim" id="xtotal" style="margin-top:8px">${totalText(d.mode,d.sets,d.reps)}</p>
     <button class="primary wide">Save exercise</button></form>
     ${x?'<button class="danger wide" data-act="delEx">Delete exercise</button>':''}`;
@@ -308,13 +308,16 @@ const screens={
 
 // ---------- exercises ----------
 // log[day] = sets done (sets mode) or reps counted (down mode)
-const totalText=(mode,sets,reps)=>{const t=Math.round(Number(reps))*(mode==='down'?1:Math.round(Number(sets)));return t>0?`Total ${t} reps`:''};
+// Down mode is a ladder: a set of N reps, then N-1, down to 1. One tap finishes one set.
+const ladder=(start,steps)=>steps*start-steps*(steps-1)/2; // reps in the first "steps" sets
+const totalText=(mode,sets,reps)=>{const r=Math.round(Number(reps)),t=mode==='down'?(r>0?ladder(r,r):0):r*Math.round(Number(sets));return t>0?`Total ${t} reps`:''};
 const exDone=x=>{const n=x.log[today()]||0;return x.mode==='down'?n>0&&n%x.reps===0:n>=x.sets};
 function exCard(x){
   const n=x.log[today()]||0,r=x.rounds[today()]||0,down=x.mode==='down',done=exDone(x);
   const left=done&&down?0:x.reps-n%x.reps, sets=r+Math.floor(n/x.reps);
-  const info=down?`${x.reps-left}/${x.reps} reps · ${sets} down set${sets===1?'':'s'} today`:`${n*x.reps}/${x.sets*x.reps} reps · ${n}/${x.sets} sets of ${x.reps}${r?` · renewed ${r}×`:''}`;
-  return `<div class="card habit" style="--c:var(--gold)"><div class="mid" data-act="editEx" data-id="${esc(x.id)}"><b>${esc(x.name)}</b><div class="dim">${info}</div><div class="bar"><i style="width:${down?(x.reps-left)/x.reps*100:Math.min(1,n/x.sets)*100}%"></i></div></div>
+  const all=ladder(x.reps,x.reps), did=done&&down?all:ladder(x.reps,n%x.reps);
+  const info=down?`${did}/${all} reps · ${sets} down set${sets===1?'':'s'} today`:`${n*x.reps}/${x.sets*x.reps} reps · ${n}/${x.sets} sets of ${x.reps}${r?` · renewed ${r}×`:''}`;
+  return `<div class="card habit" style="--c:var(--gold)"><div class="mid" data-act="editEx" data-id="${esc(x.id)}"><b>${esc(x.name)}</b><div class="dim">${info}</div><div class="bar"><i style="width:${down?did/all*100:Math.min(1,n/x.sets)*100}%"></i></div></div>
   ${down?`<div class="count">${left}</div>`:''}<button data-act="undoEx" data-id="${esc(x.id)}" aria-label="Undo" ${n?'':'disabled style="opacity:.35"'}>−</button>
   ${done?`<button class="check done" data-act="renewEx" data-id="${esc(x.id)}" aria-label="Start ${esc(x.name)} again">↻</button>`
     :hap(`<button class="check" data-act="plusEx" data-id="${esc(x.id)}" aria-label="Count ${esc(x.name)}">+</button>`)}</div>`;
@@ -324,7 +327,7 @@ function plusEx(x,px,py){
   x.log[k]=n;save();render();
   const finished=x.mode==='down'?n%x.reps===0:n===x.sets;
   const color=getComputedStyle(document.documentElement).getPropertyValue('--gold').trim();
-  if(finished){chime(70,true);burst(px,py,color,160);toast(x.mode==='down'?`🔥 Down set done! ${x.reps} to 0.`:`💪 ${x.name}: all ${x.sets} sets done!`)}
+  if(finished){chime(70,true);burst(px,py,color,160);toast(x.mode==='down'?`🔥 Down set done! ${ladder(x.reps,x.reps)} reps.`:`💪 ${x.name}: all ${x.sets} sets done!`)}
   else{tick(x.mode==='down'?(n%x.reps)/goal:Math.min(1,n/goal));burst(px,py,color,8)}
 }
 function applyTheme(){
@@ -414,7 +417,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('input',e=>{
   if(e.target.closest('#xf'))$('#xtotal').textContent=totalText($('#xmode').value,$('#xsets').value,$('#xreps').value);
   if(e.target.id==='note'){if(view.id)view.text=e.target.value;else{S.draft=e.target.value;save()}}
-  if(e.target.id==='xmode')$('#setsBox').hidden=e.target.value==='down';
+  if(e.target.id==='xmode'){const down=e.target.value==='down';$('#setsBox').hidden=down;$('#repsLabel').textContent=down?'Start from (reps)':'Reps'}
   if(e.target.id==='type')$('#amt').hidden=e.target.value!=='amount';
   if(e.target.id==='custom')view.draft.color=e.target.value;
 });

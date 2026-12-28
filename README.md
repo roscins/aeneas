@@ -19,7 +19,7 @@ A habit and workout tracker for iPhone that is free, works offline and keeps you
 
 - 🎆 **Yes feels good.** A burst of colour, a rising sound and a little praise.
 - 🔊 **Pick your rush.** Low (a soft ding), Medium (a rising chime) or High (a fanfare with sparkle, plus a haptic tap). Or off.
-- ⏬ **Down mode.** Set 15 reps, tap **+** and watch it fall: 14, 13, 12… Hit 0 and celebrate.
+- ⏬ **Down mode.** A countdown ladder: start at 20, do 20 reps and tap **+**, then 19, then 18, all the way to 1. That is 210 reps, and then you celebrate.
 - 🎨 **Three themes.** Dark, Light and Gold.
 - 📈 **No streak to lose.** Each habit has a strength score. Miss a day and it dips a little. It never resets to zero.
 - 🟩 **90 days at a glance.** Squares fill with your colour, brighter the closer you get to your goal.
