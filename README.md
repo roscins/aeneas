@@ -11,16 +11,21 @@ A habit and workout tracker for iPhone that is free, works offline and keeps you
 <img src="screenshots/habits.png" width="260" alt="Habit list with strength bars">
 &nbsp;&nbsp;
 <img src="screenshots/strength.png" width="260" alt="Habit strength and the last 90 days">
+&nbsp;&nbsp;
+<img src="screenshots/workout.png" width="260" alt="Workout tracker with down mode">
 </p>
 
 ## Why you might like it
 
-- 🎆 **Yes feels good.** A burst of your habit's colour, a rising chime and a little praise.
+- 🎆 **Yes feels good.** A burst of colour, a rising sound and a little praise.
+- 🔊 **Pick your rush.** Low (a soft ding), Medium (a rising chime) or High (a fanfare with sparkle, plus a haptic tap). Or off.
+- ⏬ **Down mode.** Set 15 reps, tap **+** and watch it fall: 14, 13, 12… Hit 0 and celebrate.
+- 🎨 **Three themes.** Dark, Light and Gold.
 - 📈 **No streak to lose.** Each habit has a strength score. Miss a day and it dips a little. It never resets to zero.
 - 🟩 **90 days at a glance.** Squares fill with your colour, brighter the closer you get to your goal.
 - 🎯 **Your kind of habit.** Yes/no, amounts (20 pages, 8 glasses) or a few times a week.
 - ☕ **Cues that help it stick.** Tie a habit to something you already do, like your morning coffee.
-- 🏋️ **A workout pad.** Write it, save it, done.
+- 🏋️ **Workout tracker.** Add exercises with sets and reps, count your sets, and keep free-form notes underneath.
 - 🔒 **Private by design.** No account, no ads, no tracking. Your data stays on your phone.
 
 ## Install in under a minute
@@ -31,8 +36,10 @@ A habit and workout tracker for iPhone that is free, works offline and keeps you
 
 ## Good to know
 
-- **Back up now and then** (Backup tab → Save backup to Files). Deleting the app can delete your data.
+- **Back up now and then** (⚙️ → Save backup to Files). Deleting the app can delete your data.
 - There are **no reminders**. Your cue is the reminder.
-- Your silent switch may mute the chime.
+- Your silent switch may mute the sounds.
+- The haptic tap on High is one short tick under your finger, not a long buzz. It relies on an iOS quirk that an update could remove.
+- Already installed? Open Aeneas while online, close it fully and open it again to get the newest version.
 
 *Named for Virgil's* pius *Aeneas, the man who kept showing up.*

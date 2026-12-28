@@ -12,14 +12,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Aeneas</title>
 <style>
-:root{--bg:#0e0f12;--card:#181a20;--line:#2a2d36;--txt:#f2f2f4;--dim:#9497a3;--off:#2b2d33;--gold:#e0b35a}
+:root{--bg:#0e0f12;--card:#181a20;--line:#2a2d36;--txt:#f2f2f4;--dim:#9497a3;--off:#2b2d33;--gold:#e0b35a;--nav:#14161bf2;--ink:#17130a}
+[data-theme=light]{--bg:#f5f4f0;--card:#fff;--line:#e3e1da;--txt:#17181c;--dim:#63666f;--off:#dedcd5;--gold:#c8952f;--nav:#fffffff2}
+[data-theme=gold]{--bg:#141008;--card:#231c0f;--line:#3d3119;--txt:#fbf1d9;--dim:#b8a67c;--off:#37301f;--gold:#ffc94d;--nav:#1b150af2}
+[data-theme=light] body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#000;z-index:3}
+[data-theme=light] button.danger{background:#f6d5d5;color:#8a1c1c}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px);max-width:520px;margin:auto;touch-action:manipulation}
 h1{font-size:28px}h2{font-size:20px}.dim{color:var(--dim);font-size:14px}
 header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:12px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:var(--line);border:0;border-radius:12px;padding:11px 16px;cursor:pointer}
-button.primary{background:var(--gold);color:#17130a;font-weight:600}
+button.primary{background:var(--gold);color:var(--ink);font-weight:600}
 button.danger{background:#4a1f22;color:#ffb4b4}
 button.wide{width:100%;margin-top:10px}
 input,textarea,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
@@ -34,28 +38,31 @@ label{display:block;margin:14px 0 6px;color:var(--dim);font-size:14px}
 .check.done{background:var(--c);color:#111;animation:pop .45s}
 .check.part{background:color-mix(in srgb,var(--c) 40%,transparent)}
 @keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#14161bf2;border-top:1px solid var(--line);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);z-index:2}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--nav);border-top:1px solid var(--line);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);z-index:2}
 nav button{flex:1;background:none;color:var(--dim)}nav button.on{color:var(--gold);font-weight:600}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .grid{display:flex;flex-wrap:wrap;gap:8px}
 .pick{width:44px;height:44px;padding:0;border-radius:12px;font-size:22px;border:2px solid transparent}
-.pick.on{border-color:#fff}
+.pick.on{border-color:var(--txt)}
 input[type=color]{width:44px;height:44px;padding:2px}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
 .heat span,.heat button{aspect-ratio:1;border-radius:4px;padding:0;background:var(--off);min-width:0;width:100%}
 .heat span{background:none}
-.heat .today{outline:2px solid #fff8}.heat .sel{outline:2px solid var(--gold)}
+.heat .today{outline:2px solid var(--dim)}.heat .sel{outline:2px solid var(--gold)}
 .big{font-size:52px;font-weight:700;color:var(--c)}
 .note{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.hap{position:relative;display:block;flex:none;width:52px;height:52px;overflow:hidden;border-radius:50%}.hap button{display:block}.row button{padding-left:4px;padding-right:4px}.hap input{position:absolute;top:50%;left:50%;width:auto;padding:0;margin:0;opacity:.001;transform:translate(-50%,-50%) scale(2.4)}
+.cog{font-size:22px;padding:8px 12px;flex:none}.acts{display:flex;gap:8px}
+.count{font-size:40px;font-weight:700;min-width:72px;text-align:center}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:5}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);background:#fff;color:#111;border-radius:16px;padding:14px;text-align:center;font-weight:600;z-index:6;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);background:var(--txt);color:var(--bg);border-radius:16px;padding:14px;text-align:center;font-weight:600;z-index:6;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main id="app"></main>
-<nav><button data-tab="habits">✅ Habits</button><button data-tab="workout">🏋️ Workout</button><button data-tab="data">💾 Backup</button></nav>
+<nav><button data-tab="habits">✅ Habits</button><button data-tab="workout">🏋️ Workout</button></nav>
 <canvas id="fx"></canvas><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -67,7 +74,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // ---------- data ----------
 function clean(d){
   if(!d||!Array.isArray(d.habits)||!Array.isArray(d.notes))throw Error('Not an Aeneas backup');
-  return {sound:d.sound!==false, draft:String(d.draft||''), lastBackup:String(d.lastBackup||''),
+  const int=(v,min,max,def)=>Math.min(max,Math.max(min,Math.round(v)||def));
+  return {sound:d.sound!==false, level:['low','medium','high'].includes(d.level)?d.level:'medium',
+    theme:['dark','light','gold'].includes(d.theme)?d.theme:'dark',
+    exercises:(Array.isArray(d.exercises)?d.exercises:[]).map(x=>{
+      const log={};
+      for(const [k,v] of Object.entries(x.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number(v)>0)log[k]=Math.round(v);
+      return {id:String(x.id),name:String(x.name),mode:x.mode==='down'?'down':'sets',sets:int(x.sets,1,99,3),reps:int(x.reps,1,999,10),log};
+    }), draft:String(d.draft||''), lastBackup:String(d.lastBackup||''),
     habits:d.habits.map(h=>{
       const log={};
       for(const [k,v] of Object.entries(h.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number(v)>0)log[k]=Number(v);
@@ -88,7 +102,7 @@ const today=()=>dkey(new Date());
 const nice=k=>dat(k).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-let S={sound:true,draft:'',lastBackup:'',habits:[],notes:[]}, broken=false;
+let S={sound:true,level:'medium',theme:'dark',exercises:[],draft:'',lastBackup:'',habits:[],notes:[]}, broken=false;
 try{const raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}catch(e){broken=true}
 function save(){
   if(broken)return false;
@@ -123,17 +137,35 @@ const total=h=>Object.keys(h.log).filter(k=>credit(h,k)>=1).length;
 
 // ---------- reward ----------
 let ac;
+// one note: frequency, start delay, length, volume, wave
+function note(f,at,len,vol,type){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.05);
+}
+function audio(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}
 function chime(level,big){
   if(!S.sound)return;
   try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
-    const base=440*Math.pow(2,level/100*.5),notes=big?[1,1.26,1.5,2,2.52]:[1,1.26,1.5];
-    notes.forEach((m,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.08;
-      o.type='triangle';o.frequency.value=base*m;
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);
-      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)});
+    audio();
+    const base=440*Math.pow(2,level/100*.5);
+    if(S.level==='low'){note(base*1.5,0,.3,.12,'sine');note(base*2,.1,.45,.12,'sine')}
+    else if(S.level==='medium'){(big?[1,1.26,1.5,2,2.52]:[1,1.26,1.5]).forEach((m,i)=>note(base*m,i*.08,.38,.18,'triangle'))}
+    else{ // fanfare, held chord, then sparkle
+      [1,1.26,1.5,2].forEach((m,i)=>note(base*m,i*.07,.2,.16,'square'));
+      [2,2.52,3].forEach(m=>note(base*m,.3,big?1.1:.7,.11,'triangle'));
+      for(let i=0;i<(big?14:7);i++)note(base*[4,5.04,6,8][i%4],.34+i*.05,.14,.06,'sine');
+      if(navigator.vibrate)navigator.vibrate(big?[60,40,60,40,120]:[40,30,80]);
+    }
   }catch(e){}
 }
+function tick(progress){ // a small step on the way, rising in pitch
+  if(!S.sound)return;
+  try{audio();note(500+500*progress,0,.12,S.level==='low'?.08:.16,S.level==='high'?'square':'sine')}catch(e){}
+}
+// On High, an invisible iOS switch over the button gives one haptic tick on a real finger tap.
+const hap=btn=>S.sound&&S.level==='high'?`<span class="hap">${btn}<input type="checkbox" switch tabindex="-1" aria-hidden="true" ${btn.match(/data-act="[^"]*" data-id="[^"]*"/)[0]}></span>`:btn;
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],running=false;
 function burst(x,y,color,n){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -183,7 +215,7 @@ const find=()=>S.habits.find(h=>h.id===view.id);
 function checkBtn(h,k){
   const c=credit(h,k),v=h.log[k]||0;
   const label=c>=1?'✓':h.type==='amount'?(v||'+'):'';
-  return `<button class="check ${c>=1?'done':c>0?'part':''}" data-act="check" data-id="${esc(h.id)}" aria-label="Mark ${esc(h.name)}">${label}</button>`;
+  return hap(`<button class="check ${c>=1?'done':c>0?'part':''}" data-act="check" data-id="${esc(h.id)}" aria-label="Mark ${esc(h.name)}">${label}</button>`);
 }
 function sub(h){
   const s=[`${strength(h)}% strong`];
@@ -194,8 +226,8 @@ function sub(h){
 const screens={
   habits(){
     const t=today();
-    return `<header><div><h1>Aeneas</h1><div class="dim">${nice(t)}</div></div><button class="primary" data-act="new">＋ Habit</button></header>`+
-    (broken?'<div class="card">⚠️ The saved data could not be read, so nothing will be overwritten. Restore a backup in the Backup tab.</div>':'')+
+    return `<header><div><h1>Aeneas</h1><div class="dim">${nice(t)}</div></div><div class="acts"><button class="primary" data-act="new">＋ Habit</button><button class="cog" data-act="settings" aria-label="Settings">⚙️</button></div></header>`+
+    (broken?'<div class="card">⚠️ The saved data could not be read, so nothing will be overwritten. Restore a backup in Settings (⚙️).</div>':'')+
     (S.habits.length?S.habits.map(h=>`<div class="card habit" style="--c:${h.color}" data-act="open" data-id="${esc(h.id)}"><div class="ico">${esc(h.icon)}</div><div class="mid"><b>${esc(h.name)}</b><div class="dim">${sub(h)}</div><div class="bar"><i style="width:${strength(h)}%"></i></div></div>${checkBtn(h,t)}</div>`).join('')
     :'<div class="card"><h2>Start small</h2><p class="dim">Add one habit you can do even on a bad day, and tie it to something you already do, like “after my morning coffee”.</p></div>');
   },
@@ -229,20 +261,59 @@ const screens={
   },
   workout(){
     const ed=S.notes.find(n=>n.id===view.id);
-    return `<header><h1>Workout</h1></header>
-    <textarea id="note" placeholder="Squats 3×5 at 60 kg…" aria-label="Workout text">${esc(ed?(view.text??ed.text):S.draft)}</textarea>
+    return `<header><h1>Workout</h1><div class="acts"><button class="primary" data-act="newEx">＋ Exercise</button><button class="cog" data-act="settings" aria-label="Settings">⚙️</button></div></header>
+    ${S.exercises.length?S.exercises.map(exCard).join(''):'<div class="card dim">Press ＋ Exercise to add your first one.</div>'}
+    <label for="note">Notes</label>
+    <textarea id="note" style="min-height:120px" placeholder="Squats 3×5 at 60 kg…" aria-label="Workout text">${esc(ed?(view.text??ed.text):S.draft)}</textarea>
     <button class="primary wide" data-act="saveNote">${ed?'Save changes':'Save'}</button>
     ${ed?'<button class="wide" data-act="stopEdit">Cancel editing</button>':''}
     <div style="margin-top:18px">${S.notes.map(n=>`<div class="card"><div class="dim">${nice(n.date)}</div><div class="note">${esc(n.text)}</div><div class="row"><button data-act="editNote" data-id="${esc(n.id)}">Edit</button><button class="danger" data-act="delNote" data-id="${esc(n.id)}">Delete</button></div></div>`).join('')}</div>`;
   },
-  data(){
-    return `<header><h1>Backup</h1></header>
-    <div class="card"><p>Everything stays on this phone. Save a copy to Files now and then: deleting the app or clearing Safari data can erase it.</p><p class="dim" style="margin-top:8px">Last backup: ${S.lastBackup?nice(S.lastBackup):'never'}</p><button class="primary wide" data-act="export">Save backup to Files</button><button class="wide" data-act="import">Restore from a backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
-    <div class="card"><button class="wide" data-act="sound" style="margin:0">Sounds: ${S.sound?'on':'off'}</button></div>`;
+  exform(){
+    const x=S.exercises.find(e=>e.id===view.id),d=view.draft;
+    return `<header><button data-act="closeEx">Cancel</button><h2>${x?'Edit exercise':'New exercise'}</h2></header>
+    <form id="xf"><label for="xname">Exercise name</label><input id="xname" maxlength="60" value="${esc(d.name)}" placeholder="Push-ups">
+    <label for="xmode">Mode</label><select id="xmode"><option value="sets">Sets and reps</option><option value="down" ${d.mode==='down'?'selected':''}>Down mode (count down to 0)</option></select>
+    <div class="row"><div id="setsBox" ${d.mode==='down'?'hidden':''}><label for="xsets">Sets</label><input id="xsets" inputmode="numeric" value="${esc(d.sets)}"></div><div><label for="xreps">Reps</label><input id="xreps" inputmode="numeric" value="${esc(d.reps)}"></div></div>
+    <button class="primary wide">Save exercise</button></form>
+    ${x?'<button class="danger wide" data-act="delEx">Delete exercise</button>':''}`;
+  },
+  settings(){
+    const opt=(act,v,cur,text)=>`<button class="${v===cur?'primary':''}" data-act="${act}" data-v="${v}" aria-pressed="${v===cur}">${text}</button>`;
+    const snd=S.sound?S.level:'off';
+    return `<header><button data-act="closeSettings">‹ Back</button><h2>Settings</h2></header>
+    <div class="card"><b>Sounds</b><p class="dim">Tap one to hear it. High also vibrates.</p><div class="row" style="margin-top:10px">${opt('level','low',snd,'Low')}${opt('level','medium',snd,'Medium')}${opt('level','high',snd,'High')}${opt('level','off',snd,'Off')}</div></div>
+    <div class="card"><b>Theme</b><div class="row" style="margin-top:10px">${opt('theme','dark',S.theme,'Dark')}${opt('theme','light',S.theme,'Light')}${opt('theme','gold',S.theme,'Gold')}</div></div>
+    <div class="card"><b>Backup</b><p class="dim">Everything stays on this phone. Save a copy to Files now and then: deleting the app can erase it.</p><p class="dim" style="margin-top:8px">Last backup: ${S.lastBackup?nice(S.lastBackup):'never'}</p><button class="primary wide" data-act="export">Save backup to Files</button><button class="wide" data-act="import">Restore from a backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
   }
 };
+
+// ---------- exercises ----------
+// log[day] = sets done (sets mode) or reps counted (down mode)
+function exCard(x){
+  const n=x.log[today()]||0,down=x.mode==='down';
+  const left=n&&n%x.reps===0?0:x.reps-n%x.reps, sets=down?Math.floor(n/x.reps):n;
+  const info=down?`Down from ${x.reps} · ${sets} down set${sets===1?'':'s'} today`:`${x.sets} × ${x.reps} reps · ${n}/${x.sets} sets today`;
+  const done=down?n>0&&left===0:n>=x.sets;
+  return `<div class="card habit" style="--c:var(--gold)"><div class="mid" data-act="editEx" data-id="${esc(x.id)}"><b>${esc(x.name)}</b><div class="dim">${info}</div><div class="bar"><i style="width:${down?(x.reps-left)/x.reps*100:Math.min(1,n/x.sets)*100}%"></i></div></div>
+  ${down?`<div class="count">${left}</div>`:''}<button data-act="undoEx" data-id="${esc(x.id)}" aria-label="Undo" ${n?'':'disabled style="opacity:.35"'}>−</button>
+  ${hap(`<button class="check ${done?'done':''}" data-act="plusEx" data-id="${esc(x.id)}" aria-label="Count ${esc(x.name)}">+</button>`)}</div>`;
+}
+function plusEx(x,px,py){
+  const k=today(),n=(x.log[k]||0)+1,goal=x.mode==='down'?x.reps:x.sets;
+  x.log[k]=n;save();render();
+  const finished=x.mode==='down'?n%x.reps===0:n===x.sets;
+  const color=getComputedStyle(document.documentElement).getPropertyValue('--gold').trim();
+  if(finished){chime(70,true);burst(px,py,color,160);toast(x.mode==='down'?`🔥 Down set done! ${x.reps} to 0.`:`💪 ${x.name}: all ${x.sets} sets done!`)}
+  else{tick(x.mode==='down'?(n%x.reps)/goal:Math.min(1,n/goal));burst(px,py,color,8)}
+}
+function applyTheme(){
+  document.documentElement.dataset.theme=S.theme;
+  $('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+}
 function render(){
-  app.innerHTML=screens[view.tab==='habits'&&view.screen||view.tab]();
+  applyTheme();
+  app.innerHTML=screens[view.screen||view.tab]();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===view.tab));
 }
 
@@ -259,7 +330,19 @@ async function exportData(){
   }catch(e){return} // share sheet closed
   S.lastBackup=today();save();render();
 }
+function openEx(x){go({tab:'workout',screen:'exform',id:x&&x.id,draft:x?{...x}:{name:'',mode:'sets',sets:3,reps:10}})}
+const exOf=el=>S.exercises.find(x=>x.id===el.dataset.id);
 const acts={
+  settings:()=>go({tab:view.tab,screen:'settings'}),
+  closeSettings:()=>go({tab:view.tab}),
+  newEx:()=>openEx(),
+  editEx:el=>openEx(exOf(el)),
+  closeEx:()=>go({tab:'workout'}),
+  delEx:()=>{if(confirm('Delete this exercise?')){S.exercises=S.exercises.filter(x=>x.id!==view.id);save();go({tab:'workout'})}},
+  plusEx:el=>{const r=el.getBoundingClientRect();plusEx(exOf(el),r.x+r.width/2,r.y+r.height/2)},
+  undoEx:el=>{const x=exOf(el),k=today();if(x.log[k]>1)x.log[k]--;else delete x.log[k];save();render()},
+  level:el=>{S.sound=el.dataset.v!=='off';if(S.sound)S.level=el.dataset.v;save();render();chime(50)},
+  theme:el=>{S.theme=el.dataset.v;save();render()},
   new:()=>openForm(),
   edit:()=>openForm(find()),
   open:el=>go({tab:'habits',screen:'detail',id:el.dataset.id}),
@@ -283,15 +366,22 @@ const acts={
   stopEdit:()=>go({tab:'workout'}),
   delNote:el=>{if(confirm('Delete this note?')){S.notes=S.notes.filter(n=>n.id!==el.dataset.id);save();render()}},
   export:exportData,
-  import:()=>$('#file').click(),
-  sound:()=>{S.sound=!S.sound;save();render();chime(50)}
+  import:()=>$('#file').click()
 };
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t)return go({tab:t.dataset.tab});
   const a=e.target.closest('[data-act]');if(a)acts[a.dataset.act](a,e);
 });
 document.addEventListener('submit',e=>{
-  e.preventDefault();readForm();
+  e.preventDefault();
+  if(e.target.id==='xf'){
+    const name=$('#xname').value.trim();if(!name)return toast('Give the exercise a name.');
+    const old=S.exercises.find(x=>x.id===view.id);
+    const x=clean({habits:[],notes:[],exercises:[{id:old?old.id:uid(),name,mode:$('#xmode').value,sets:Number($('#xsets').value),reps:Number($('#xreps').value),log:old?old.log:{}}]}).exercises[0];
+    if(old)S.exercises[S.exercises.indexOf(old)]=x;else S.exercises.push(x);
+    save();return go({tab:'workout'});
+  }
+  readForm();
   const d=view.draft;d.name=d.name.trim();
   if(!d.name)return toast('Give the habit a name.');
   d.target=Number(String(d.target).replace(',','.'));
@@ -302,6 +392,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='note'){if(view.id)view.text=e.target.value;else{S.draft=e.target.value;save()}}
+  if(e.target.id==='xmode')$('#setsBox').hidden=e.target.value==='down';
   if(e.target.id==='type')$('#amt').hidden=e.target.value!=='amount';
   if(e.target.id==='custom')view.draft.color=e.target.value;
 });
@@ -309,12 +400,12 @@ document.addEventListener('change',async e=>{
   if(e.target.id!=='file'||!e.target.files[0])return;
   try{
     const d=clean(JSON.parse(await e.target.files[0].text()));
-    if(!confirm(`Replace what is on this phone with the backup (${d.habits.length} habits, ${d.notes.length} workout notes)?`))return;
+    if(!confirm(`Replace what is on this phone with the backup (${d.habits.length} habits, ${d.exercises.length} exercises, ${d.notes.length} workout notes)?`))return;
     S=d;broken=false;save();render();toast('Backup restored ✓');
   }catch(x){alert('That file is not an Aeneas backup.')}
   e.target.value='';
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view.screen!=='form')render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!['form','exform'].includes(view.screen))render()});
 render();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
